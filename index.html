@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cambridge English PET Practice Exam - Set 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { 
+                        sans: ['"Times New Roman"', 'Times', 'serif'],
+                        serif: ['"Times New Roman"', 'Times', 'serif']
+                    },
+                    colors: {
+                        cambridge: {
+                            red: '#990000',
+                            light: '#f9f2f2',
+                            dark: '#660000'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Times New Roman', Times, serif; background-color: #f4f4f4; color: #111; }
+        .radio-custom:checked + div { background-color: #f9f2f2; border-color: #990000; }
+        .radio-custom:checked + div .radio-dot { background-color: #990000; border-color: #990000; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        .print-only { display: none; }
+        
+        /* Academic styling elements */
+        .exam-paper {
+            background: white;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            border-top: 8px solid #990000;
+        }
+        .formal-input {
+            border: 1px solid #ccc;
+            border-radius: 2px;
+        }
+        .formal-input:focus {
+            border-color: #990000;
+            box-shadow: 0 0 0 1px #990000;
+        }
+        @media print {
+            .no-print { display: none; }
+            .print-only { display: block; }
+            body { background: white; }
+            .exam-paper { box-shadow: none; border-top: none; }
+        }
+    </style>
+</head>
+<body class="antialiased h-screen flex flex-col overflow-hidden">
+
+    <header class="bg-white border-b-2 border-cambridge-red text-cambridge-red shadow-sm z-10 flex-none">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <div class="font-bold text-2xl tracking-wider uppercase">ENG Communications Exam - SET 2</div>
+                <div class="hidden md:block border border-cambridge-red px-2 py-1 text-sm font-semibold tracking-widest">CEFR A2-C1</div>
+            </div>
+            <div id="header-timer-container" class="hidden flex items-center space-x-2 bg-cambridge-red text-white px-4 py-1.5 font-bold tracking-widest shadow">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span id="timer">50:00</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow overflow-y-auto w-full max-w-5xl mx-auto p-4 md:p-8 pb-24">
+        
+        <!-- LOGIN SCREEN -->
+        <div id="login-screen" class="max-w-lg mx-auto exam-paper p-8 md:p-12 mt-10">
+            <div class="text-center border-b-2 border-gray-300 pb-6 mb-6">
+                <h1 class="text-3xl font-bold uppercase tracking-widest text-gray-900 mb-2">Candidate Details</h1>
+                <p class="text-lg text-gray-600 italic">Grammar Workbook Assessment · Set 2</p>
+            </div>
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-base font-bold text-gray-800 mb-2 uppercase tracking-wide">Candidate Full Name</label>
+                    <input type="text" id="student-name" class="w-full px-4 py-3 formal-input text-lg outline-none transition" placeholder="Enter your full name">
+                </div>
+                <div>
+                    <label class="block text-base font-bold text-gray-800 mb-2 uppercase tracking-wide">Candidate Number (ID)</label>
+                    <input type="text" id="student-id" class="w-full px-4 py-3 formal-input text-lg outline-none transition" placeholder="Enter your ID (e.g., 2026002)">
+                </div>
+                <div class="bg-gray-50 p-5 border border-gray-300 text-base text-gray-800 space-y-3 mt-6">
+                    <p><span class="font-bold uppercase">Time Allowed:</span> 50 Minutes</p>
+                    <p><span class="font-bold uppercase">Structure:</span> 60 Multiple-Choice Questions + 2 Writing Tasks</p>
+                    <p><span class="font-bold uppercase">Focus:</span> Present Simple, Gerunds, Infinitives</p>
+                </div>
+                <div class="pt-4">
+                    <button onclick="startExam()" class="w-full bg-cambridge-red hover:bg-cambridge-dark text-white text-lg font-bold py-4 uppercase tracking-wider transition duration-200 border-2 border-transparent hover:border-black">
+                        Begin Examination
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXAM SCREEN -->
+        <div id="exam-screen" class="hidden">
+            <div class="flex flex-col md:flex-row gap-8">
+                
+                <!-- SIDEBAR NAV -->
+                <div class="w-full md:w-1/4 flex-none space-y-2">
+                    <div class="bg-white p-5 exam-paper sticky top-4">
+                        <h3 class="font-bold text-lg text-gray-900 mb-4 border-b-2 border-gray-300 pb-2 uppercase tracking-wider">Sections</h3>
+                        <ul id="section-nav" class="space-y-2 text-base">
+                            <!-- Nav injected via JS -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- QUESTION AREA -->
+                <div class="w-full md:w-3/4 flex-grow bg-white p-8 md:p-12 exam-paper">
+                    <div id="section-header" class="mb-8 border-b-2 border-gray-200 pb-4">
+                        <h2 id="section-title" class="text-3xl font-bold text-gray-900 mb-2"></h2>
+                        <p id="section-desc" class="text-lg text-gray-600 italic"></p>
+                    </div>
+                    
+                    <!-- Context Passage (For Reading/Cloze) -->
+                    <div id="context-passage" class="hidden mb-8 p-6 bg-gray-50 border border-gray-300 text-gray-900 leading-relaxed text-lg font-medium"></div>
+
+                    <!-- Questions Container -->
+                    <div id="questions-container" class="space-y-8"></div>
+                    
+                    <!-- Writing Container -->
+                    <div id="writing-container" class="hidden space-y-10">
+                        <div class="border-b border-gray-300 pb-8">
+                            <h3 class="font-bold text-xl text-gray-900 mb-2">Part 1: Email (50 words)</h3>
+                            <p class="text-base text-gray-700 mb-4 italic">I want to start a new hobby that doesn't involve looking at a screen. What do you usually do, and what do you recommend for me? Include: your usual screen-free hobby, a recommendation, and a question for me.</p>
+                            <textarea id="writing-1" class="w-full h-32 p-4 formal-input text-lg outline-none resize-y" placeholder="Write your email here..."></textarea>
+                            <div class="text-right text-sm text-gray-500 mt-2 font-bold"><span id="word-count-1">0</span> words</div>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-xl text-gray-900 mb-2">Part 2: Essay (150 words)</h3>
+                            <p class="text-base text-gray-700 mb-4 italic">"Unstructured downtime is more beneficial for mental health than highly competitive or scheduled hobbies." Do you agree? Write an argumentative essay using the present simple, gerunds, and infinitives.</p>
+                            <textarea id="writing-2" class="w-full h-48 p-4 formal-input text-lg outline-none resize-y" placeholder="Write your essay here..."></textarea>
+                            <div class="text-right text-sm text-gray-500 mt-2 font-bold"><span id="word-count-2">0</span> words</div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Nav -->
+                    <div class="mt-12 pt-6 border-t-2 border-gray-300 flex justify-between items-center">
+                        <button id="btn-prev" onclick="changeSection(-1)" class="px-8 py-3 bg-gray-200 hover:bg-gray-300 text-gray-900 font-bold uppercase tracking-wider transition hidden border border-gray-400">Previous</button>
+                        <button id="btn-next" onclick="changeSection(1)" class="px-8 py-3 bg-cambridge-red hover:bg-cambridge-dark text-white font-bold uppercase tracking-wider transition ml-auto border border-transparent hover:border-black">Next Section</button>
+                        <button id="btn-submit" onclick="submitExam()" class="px-8 py-3 bg-black hover:bg-gray-800 text-white font-bold uppercase tracking-wider transition hidden ml-auto border border-transparent hover:border-gray-500">Submit Exam</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULT SCREEN -->
+        <div id="result-screen" class="hidden space-y-8">
+            <div class="bg-white p-10 exam-paper text-center">
+                <h1 class="text-4xl font-bold uppercase tracking-widest text-gray-900 mb-4 border-b-2 border-gray-300 pb-4 inline-block">Examination Complete</h1>
+                <p class="text-xl text-gray-800 mb-8 mt-4" id="student-report-name"></p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                    <div class="border-2 border-gray-300 p-6 bg-gray-50">
+                        <div class="text-sm font-bold text-gray-500 uppercase tracking-widest mb-2">Total Score</div>
+                        <div class="text-5xl font-bold text-cambridge-red" id="final-score">0/60</div>
+                    </div>
+                    <div class="border-2 border-gray-300 p-6 bg-gray-50">
+                        <div class="text-sm font-bold text-gray-500 uppercase tracking-widest mb-2">Percentage</div>
+                        <div class="text-5xl font-bold text-gray-900" id="final-percentage">0%</div>
+                    </div>
+                    <div class="border-2 border-gray-300 p-6 bg-gray-50">
+                        <div class="text-sm font-bold text-gray-500 uppercase tracking-widest mb-2">CEFR Estimate</div>
+                        <div class="text-5xl font-bold text-black" id="cefr-estimate">A2</div>
+                    </div>
+                </div>
+                <button onclick="exportToWord()" class="inline-flex items-center justify-center space-x-3 bg-cambridge-red hover:bg-cambridge-dark text-white text-lg font-bold py-4 px-10 uppercase tracking-wider transition duration-200 border-2 border-transparent hover:border-black">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span>Download Report (.doc)</span>
+                </button>
+            </div>
+
+            <!-- HIDDEN CONTENT FOR WORD EXPORT -->
+            <div id="report-content" class="bg-white p-10 exam-paper border border-gray-200">
+                <h2 class="text-3xl font-bold text-gray-900 mb-6 border-b-2 border-gray-300 pb-2 uppercase tracking-widest">Detailed Grading Report - Set 2</h2>
+                <div id="export-metadata" class="mb-8 space-y-2 text-lg border border-gray-300 p-5 bg-gray-50"></div>
+                
+                <h3 class="text-2xl font-bold mt-8 mb-4 text-cambridge-red border-b border-gray-200 pb-2">Section-wise Breakdown</h3>
+                <div id="section-breakdown" class="mb-10 text-lg"></div>
+
+                <h3 class="text-2xl font-bold mt-8 mb-4 text-cambridge-red border-b border-gray-200 pb-2">Writing Section (Pending Review)</h3>
+                <div id="writing-review" class="mb-10 p-6 bg-gray-50 border border-gray-300 text-lg"></div>
+
+                <h3 class="text-2xl font-bold mt-8 mb-4 text-cambridge-red border-b border-gray-200 pb-2">Item-wise Answer Key</h3>
+                <div id="item-review" class="space-y-6 text-lg"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Set 2 Data Structure
+        const examData = [
+            {
+                id: "s1",
+                title: "Part 1: Short Messages",
+                desc: "Read the notices or messages. Choose the correct meaning (A, B, or C).",
+                type: "mcq",
+                questions: [
+                    { q: "Notice: 'Members are reminded to wipe down machines after using them.'", options: ["A. Wipe machines before using them.", "B. You must clean the equipment when you finish.", "C. Members are not allowed to use the machines."], ans: 1 },
+                    { q: "Text from Sam: 'I planned to go cycling, but I ended up watching a movie instead.'", options: ["A. Sam went cycling and then watched a movie.", "B. Sam watched a movie rather than going cycling.", "C. Sam is planning to watch a movie later."], ans: 1 },
+                    { q: "Sign in Library: 'The library requires visitors to keep their voices down to maintain a quiet environment.'", options: ["A. Visitors are required to speak quietly.", "B. Visitors must keep their voices down only outside the library.", "C. Maintaining a quiet environment is optional."], ans: 0 },
+                    { q: "Email: 'If you want to relax, I recommend taking a walk instead of playing video games.'", options: ["A. The writer suggests playing games to relax.", "B. The writer advises walking rather than gaming.", "C. The writer wants to take a walk with you right now."], ans: 1 },
+                    { q: "Notice: 'The morning yoga class starts at 7:00 AM sharp.'", options: ["A. The class begins exactly at 7:00 AM.", "B. The class usually starts around 7:00 AM.", "C. The class started at 7:00 AM yesterday."], ans: 0 }
+                ]
+            },
+            {
+                id: "s2",
+                title: "Part 2: Use of Grammar",
+                desc: "Choose the correct word or phrase to complete each sentence. Focus: Present Simple, Gerunds, Infinitives.",
+                type: "mcq",
+                questions: [
+                    { q: "I rarely _______ video games because I prefer reading.", options: ["A. play", "B. plays", "C. playing", "D. to play"], ans: 0 },
+                    { q: "She genuinely enjoys _______ in the garden on Sunday afternoons.", options: ["A. read", "B. reads", "C. reading", "D. to read"], ans: 2 },
+                    { q: "I exercise regularly _______ fit and healthy.", options: ["A. staying", "B. to stay", "C. stay", "D. stays"], ans: 1 },
+                    { q: "If you feel stressed, you should _______ swimming.", options: ["A. try", "B. to try", "C. trying", "D. tries"], ans: 0 },
+                    { q: "He stopped _______ coffee at night so he could sleep better.", options: ["A. to drink", "B. drink", "C. drinking", "D. drank"], ans: 2 },
+                    { q: "I clearly remember _______ the door before I left the house.", options: ["A. lock", "B. to lock", "C. locking", "D. locked"], ans: 2 },
+                    { q: "Are you interested in _______ the local photography club?", options: ["A. join", "B. joining", "C. to join", "D. joins"], ans: 1 },
+                    { q: "It is essential _______ regular breaks during long study sessions.", options: ["A. take", "B. taking", "C. to take", "D. taken"], ans: 2 },
+                    { q: "Psychologists claim that downtime _______ people recover from stress.", options: ["A. help", "B. helping", "C. to help", "D. helps"], ans: 3 },
+                    { q: "Because of the heavy rain, they decided _______ the tennis match.", options: ["A. to postpone", "B. postponing", "C. postpone", "D. postpones"], ans: 0 },
+                    { q: "_______ is my favourite way to unwind after a busy week.", options: ["A. Run", "B. Running", "C. To running", "D. I run"], ans: 1 },
+                    { q: "I _______ enjoy hiking, even if it makes me tired.", options: ["A. does", "B. doing", "C. do", "D. am"], ans: 2 },
+                    { q: "She dislikes _______ when she is trying to complete a difficult puzzle.", options: ["A. rush", "B. rushing", "C. to rush", "D. being rushed"], ans: 3 },
+                    { q: "The doctor advised me _______ meditation for my anxiety.", options: ["A. try", "B. trying", "C. to try", "D. tries"], ans: 2 },
+                    { q: "Try to avoid _______ heavy meals right before you go to sleep.", options: ["A. eating", "B. eat", "C. to eat", "D. eats"], ans: 0 }
+                ]
+            },
+            {
+                id: "s3",
+                title: "Part 3: Use of English",
+                desc: "Select the correct vocabulary word or phrase that fits the context of Free Time and Work-Life Balance.",
+                type: "mcq",
+                questions: [
+                    { q: "Taking a short nap is a great way to _______ after a long shift at work.", options: ["A. unwind", "B. pursue", "C. obligate", "D. schedule"], ans: 0 },
+                    { q: "He decided to _______ a new hobby to get away from his computer screen.", options: ["A. pursue", "B. avoid", "C. recharge", "D. deny"], ans: 0 },
+                    { q: "Watching television for hours is generally considered a _______ activity.", options: ["A. flexible", "B. active", "C. sedentary", "D. cognitive"], ans: 2 },
+                    { q: "Everyone needs some unstructured _______ to relax their minds.", options: ["A. downtime", "B. habit", "C. schedule", "D. pressure"], ans: 0 },
+                    { q: "It is vital to maintain a healthy _______ balance to avoid burnout.", options: ["A. routine", "B. work-life", "C. sedentary", "D. passive"], ans: 1 },
+                    { q: "The brain requires quiet periods for proper cognitive _______.", options: ["A. tension", "B. recovery", "C. pressure", "D. scheduling"], ans: 1 },
+                    { q: "Don't plan so much that your weekends feel like another _______.", options: ["A. leisure", "B. obligation", "C. hobby", "D. recharge"], ans: 1 },
+                    { q: "_______ scheduling can cause stress rather than relieve it.", options: ["A. Flexible", "B. Constant", "C. Genuine", "D. Rare"], ans: 1 },
+                    { q: "You must allow yourself enough time to _______ your energy.", options: ["A. recharge", "B. pursue", "C. unwind", "D. schedule"], ans: 0 },
+                    { q: "Having a _______ routine allows you to be spontaneous on your days off.", options: ["A. packed", "B. stressful", "C. flexible", "D. sedentary"], ans: 2 }
+                ]
+            },
+            {
+                id: "s4",
+                title: "Part 4: Error Identification",
+                desc: "Identify the underlined part of the sentence that is grammatically incorrect.",
+                type: "mcq",
+                questions: [
+                    { q: "She (A) decided (B) joining (C) the book club (D) yesterday.", options: ["A", "B", "C", "D"], ans: 1 },
+                    { q: "I (A) go to the gym (B) for stay (C) healthy and (D) fit.", options: ["A", "B", "C", "D"], ans: 1 },
+                    { q: "Does (A) she (B) likes (C) playing (D) tennis on weekends?", options: ["A", "B", "C", "D"], ans: 1 },
+                    { q: "I (A) am usually (B) watch (C) movies on (D) Fridays.", options: ["A", "B", "C", "D"], ans: 1 },
+                    { q: "He (A) avoid (B) using his phone (C) before (D) going to bed.", options: ["A", "B", "C", "D"], ans: 0 },
+                    { q: "It is (A) hard (B) focusing (C) when it is (D) extremely noisy.", options: ["A", "B", "C", "D"], ans: 1 },
+                    { q: "We (A) should (B) to leave (C) early to avoid (D) traffic.", options: ["A", "B", "C", "D"], ans: 1 },
+                    { q: "(A) To read (B) regularly improves (C) your (D) overall vocabulary.", options: ["A", "B", "C", "D"], ans: 0 },
+                    { q: "I (A) forgot (B) bringing (C) my gym bag (D) to the office today.", options: ["A", "B", "C", "D"], ans: 1 },
+                    { q: "She (A) generally (B) enjoys (C) to paint (D) landscapes in watercolor.", options: ["A", "B", "C", "D"], ans: 2 }
+                ]
+            },
+            {
+                id: "s5",
+                title: "Part 5: Passage Reading",
+                desc: "Read the IELTS-style passage about Unstructured Play, then answer the questions.",
+                passage: "Many adults believe that leisure time must be highly productive. They pursue hobbies with the same intensity as their jobs, aiming to master new skills or compete in local events. However, psychologists warn that treating free time as an obligation prevents true cognitive recovery. In our fast-paced world, we tend to forget the immense value of unstructured play. Allowing yourself to engage in an activity simply for the joy of it—without a specific goal—helps the mind unwind effectively. For instance, painting without intending to display the artwork, or walking without checking a fitness tracker, encourages genuine relaxation. Experts recommend that individuals stop trying to optimise every minute of their downtime. Instead, it is crucial to remember to leave gaps in our schedules. Having the flexibility to choose an activity spontaneously leads to a healthier work-life balance and prevents long-term mental burnout.",
+                type: "mcq",
+                questions: [
+                    { q: "What is the main idea of the passage?", options: ["A. Competitive hobbies are the best way to relax.", "B. Unstructured, non-goal-oriented leisure is vital for mental health.", "C. Adults should avoid having any hobbies.", "D. Fitness trackers improve cognitive recovery."], ans: 1 },
+                    { q: "According to the passage, how do many adults treat their leisure time?", options: ["A. Like a professional obligation or job.", "B. Like a complete waste of time.", "C. As a joke.", "D. As a period for unstructured play."], ans: 0 },
+                    { q: "What prevents true cognitive recovery according to psychologists?", options: ["A. Unstructured play.", "B. Genuine relaxation.", "C. Treating free time as an obligation.", "D. Spontaneous activities."], ans: 2 },
+                    { q: "What does 'unstructured play' refer to in this context?", options: ["A. Playing intense competitive sports.", "B. Engaging in an activity purely for joy without a goal.", "C. Optimising every minute of the weekend.", "D. Working from home on weekends."], ans: 1 },
+                    { q: "Which of the following is given as an example of genuine relaxation?", options: ["A. Painting a masterpiece for an upcoming exhibition.", "B. Using a fitness tracker to walk 10,000 steps.", "C. Painting without planning to show the art to anyone.", "D. Scheduling every hour of a Saturday."], ans: 2 },
+                    { q: "What do experts recommend people stop doing?", options: ["A. Trying to optimise every minute of their downtime.", "B. Pursuing any hobbies at all.", "C. Leaving gaps in their schedules.", "D. Unwinding effectively."], ans: 0 },
+                    { q: "In the phrase 'Allowing yourself to engage...', what grammatical form is 'Allowing'?", options: ["A. Present simple verb.", "B. Gerund acting as a subject.", "C. Bare infinitive.", "D. Preposition."], ans: 1 },
+                    { q: "What does the phrase 'stop trying' mean in paragraph 3?", options: ["A. Pause temporarily in order to try.", "B. Cease the effort completely.", "C. Continue trying harder.", "D. Forget to try."], ans: 1 },
+                    { q: "The phrase 'remember to leave' refers to:", options: ["A. Recalling a past action of leaving.", "B. A future obligation or instruction to not forget.", "C. A present continuous habit.", "D. A passive state of mind."], ans: 1 },
+                    { q: "According to the conclusion, what leads to a healthier work-life balance?", options: ["A. Mastering complex new skills.", "B. Engaging only in highly productive leisure.", "C. Having the flexibility to choose activities spontaneously.", "D. Avoiding all forms of free time."], ans: 2 }
+                ]
+            },
+            {
+                id: "s6",
+                title: "Part 6: Cloze Test",
+                desc: "Choose the correct word to fill in the blanks in the text below.",
+                passage: "Finding the right hobby (1) _______ time and experimentation. Sometimes, people (2) _______ to choose activities that look impressive rather than ones they actually enjoy. If you want (3) _______ your downtime effectively, it is essential (4) _______ honest with yourself. (5) _______ an instrument, for instance, requires dedication and can sometimes feel stressful. If you (6) _______ easily frustrated, you might want (7) _______ something more relaxing. Many find that (8) _______ in nature helps them (9) _______. Ultimately, you should focus on what makes you (10) _______ happy.",
+                type: "mcq",
+                questions: [
+                    { q: "Blank (1)", options: ["A. takes", "B. take", "C. taking", "D. to take"], ans: 0 },
+                    { q: "Blank (2)", options: ["A. tends", "B. tend", "C. tending", "D. to tend"], ans: 1 },
+                    { q: "Blank (3)", options: ["A. use", "B. to use", "C. using", "D. uses"], ans: 1 },
+                    { q: "Blank (4)", options: ["A. be", "B. to be", "C. being", "D. am"], ans: 1 },
+                    { q: "Blank (5)", options: ["A. Play", "B. To playing", "C. Playing", "D. Plays"], ans: 2 },
+                    { q: "Blank (6)", options: ["A. gets", "B. get", "C. getting", "D. to get"], ans: 1 },
+                    { q: "Blank (7)", options: ["A. try", "B. to try", "C. trying", "D. tries"], ans: 1 },
+                    { q: "Blank (8)", options: ["A. walk", "B. walks", "C. walking", "D. to walk"], ans: 2 },
+                    { q: "Blank (9)", options: ["A. unwind", "B. unwinds", "C. unwinding", "D. to unwinding"], ans: 0 },
+                    { q: "Blank (10)", options: ["A. feels", "B. feel", "C. feeling", "D. to feel"], ans: 1 }
+                ]
+            },
+            {
+                id: "s7",
+                title: "Part 7: Writing",
+                desc: "Complete the two writing tasks below using the target grammar (Present simple, gerunds, infinitives).",
+                type: "writing",
+                questions: []
+            }
+        ];
+
+        let currentSection = 0;
+        let userAnswers = {};
+        let timerInterval;
+        let timeLeft = 3000; // 50 minutes
+        let studentData = { name: "", id: "" };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById('writing-1').addEventListener('input', function() {
+                const words = this.value.trim().split(/\s+/).filter(w => w.length > 0).length;
+                document.getElementById('word-count-1').innerText = words;
+            });
+            document.getElementById('writing-2').addEventListener('input', function() {
+                const words = this.value.trim().split(/\s+/).filter(w => w.length > 0).length;
+                document.getElementById('word-count-2').innerText = words;
+            });
+        });
+
+        function startExam() {
+            const name = document.getElementById('student-name').value.trim();
+            const id = document.getElementById('student-id').value.trim();
+            
+            if (!name || !id) {
+                alert("Please enter both Name and Student ID.");
+                return;
+            }
+
+            studentData.name = name;
+            studentData.id = id;
+
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('exam-screen').classList.remove('hidden');
+            document.getElementById('header-timer-container').classList.remove('hidden');
+
+            buildNavigation();
+            renderSection(0);
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+                const s = (timeLeft % 60).toString().padStart(2, '0');
+                document.getElementById('timer').innerText = `${m}:${s}`;
+                
+                if (timeLeft <= 300) {
+                    document.getElementById('header-timer-container').classList.remove('text-cambridge-red');
+                    document.getElementById('header-timer-container').classList.add('bg-red-600', 'text-white', 'animate-pulse');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitExam();
+                }
+            }, 1000);
+        }
+
+        function buildNavigation() {
+            const nav = document.getElementById('section-nav');
+            nav.innerHTML = '';
+            examData.forEach((sec, idx) => {
+                const li = document.createElement('li');
+                li.id = `nav-item-${idx}`;
+                li.className = `p-3 cursor-pointer transition ${idx === 0 ? 'bg-gray-100 text-cambridge-red font-bold border-l-4 border-cambridge-red' : 'hover:bg-gray-50 text-gray-700 border-l-4 border-transparent'}`;
+                li.innerText = sec.title;
+                li.onclick = () => { changeSection(idx - currentSection); };
+                nav.appendChild(li);
+            });
+        }
+
+        function renderSection(index) {
+            if (index < 0 || index >= examData.length) return;
+            
+            // Update Nav Highlights
+            document.getElementById(`nav-item-${currentSection}`).className = 'p-3 cursor-pointer transition hover:bg-gray-50 text-gray-700 border-l-4 border-transparent';
+            currentSection = index;
+            document.getElementById(`nav-item-${currentSection}`).className = 'p-3 cursor-pointer transition bg-gray-100 text-cambridge-red font-bold border-l-4 border-cambridge-red';
+
+            const section = examData[currentSection];
+            document.getElementById('section-title').innerText = section.title;
+            document.getElementById('section-desc').innerText = section.desc;
+
+            // Handle Passage
+            const passEl = document.getElementById('context-passage');
+            if (section.passage) {
+                passEl.innerHTML = section.passage;
+                passEl.classList.remove('hidden');
+            } else {
+                passEl.classList.add('hidden');
+            }
+
+            const qContainer = document.getElementById('questions-container');
+            const wContainer = document.getElementById('writing-container');
+
+            if (section.type === 'mcq') {
+                qContainer.classList.remove('hidden');
+                wContainer.classList.add('hidden');
+                qContainer.innerHTML = '';
+
+                section.questions.forEach((q, qIndex) => {
+                    // Global question index for tracking
+                    let globalIndex = 0;
+                    for(let i=0; i<currentSection; i++) {
+                        if(examData[i].questions) globalIndex += examData[i].questions.length;
+                    }
+                    globalIndex += qIndex;
+
+                    const qBlock = document.createElement('div');
+                    qBlock.className = "bg-white border-b border-gray-300 pb-6 mb-6 last:border-0 last:mb-0 last:pb-0";
+                    
+                    const qTitle = document.createElement('div');
+                    qTitle.className = "font-bold text-xl text-gray-900 mb-4";
+                    qTitle.innerText = `${globalIndex + 1}. ${q.q}`;
+                    qBlock.appendChild(qTitle);
+
+                    const optsGrid = document.createElement('div');
+                    optsGrid.className = "space-y-3";
+
+                    q.options.forEach((opt, optIndex) => {
+                        const lbl = document.createElement('label');
+                        lbl.className = "flex items-center cursor-pointer group relative";
+                        
+                        const input = document.createElement('input');
+                        input.type = "radio";
+                        input.name = `q_${globalIndex}`;
+                        input.value = optIndex;
+                        input.className = "absolute opacity-0 w-0 h-0 radio-custom";
+                        
+                        // Restore answer if exists
+                        if (userAnswers[globalIndex] === optIndex) {
+                            input.checked = true;
+                        }
+
+                        input.onchange = () => { userAnswers[globalIndex] = optIndex; };
+
+                        const customBox = document.createElement('div');
+                        customBox.className = "w-full border border-gray-400 p-4 flex items-center transition group-hover:border-cambridge-red hover:bg-gray-50 bg-white";
+                        
+                        const dot = document.createElement('div');
+                        dot.className = "w-4 h-4 rounded-full border-2 border-gray-500 mr-4 radio-dot flex-none transition";
+
+                        const txt = document.createElement('span');
+                        txt.className = "text-lg text-gray-800";
+                        txt.innerText = opt;
+
+                        customBox.appendChild(dot);
+                        customBox.appendChild(txt);
+                        lbl.appendChild(input);
+                        lbl.appendChild(customBox);
+                        optsGrid.appendChild(lbl);
+                    });
+
+                    qBlock.appendChild(optsGrid);
+                    qContainer.appendChild(qBlock);
+                });
+            } else if (section.type === 'writing') {
+                qContainer.classList.add('hidden');
+                wContainer.classList.remove('hidden');
+            }
+
+            // Buttons
+            document.getElementById('btn-prev').classList.toggle('hidden', currentSection === 0);
+            
+            if (currentSection === examData.length - 1) {
+                document.getElementById('btn-next').classList.add('hidden');
+                document.getElementById('btn-submit').classList.remove('hidden');
+            } else {
+                document.getElementById('btn-next').classList.remove('hidden');
+                document.getElementById('btn-submit').classList.add('hidden');
+            }
+        }
+
+        function changeSection(dir) {
+            renderSection(currentSection + dir);
+            document.getElementById('exam-screen').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function submitExam() {
+            clearInterval(timerInterval);
+            
+            // Collect Writing
+            userAnswers['writing1'] = document.getElementById('writing-1').value;
+            userAnswers['writing2'] = document.getElementById('writing-2').value;
+
+            document.getElementById('exam-screen').classList.add('hidden');
+            document.getElementById('header-timer-container').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            generateReport();
+        }
+
+        function generateReport() {
+            let totalScore = 0;
+            const maxScore = 60; // 60 MCQs
+            let globalQ = 0;
+
+            const breakdownEl = document.getElementById('section-breakdown');
+            const itemReviewEl = document.getElementById('item-review');
+            
+            document.getElementById('student-report-name').innerHTML = `Student: <strong>${studentData.name}</strong> | ID: <strong>${studentData.id}</strong>`;
+            
+            let exportMeta = `
+                <p><strong>Student Name:</strong> ${studentData.name}</p>
+                <p><strong>Student ID:</strong> ${studentData.id}</p>
+                <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+            `;
+            document.getElementById('export-metadata').innerHTML = exportMeta;
+
+            examData.forEach(sec => {
+                if (sec.type === 'mcq') {
+                    let secScore = 0;
+                    
+                    const secBlock = document.createElement('div');
+                    secBlock.innerHTML = `<h4 class="font-bold bg-gray-100 p-2 border-l-4 border-cambridge-red mt-4">${sec.title}</h4>`;
+                    itemReviewEl.appendChild(secBlock);
+
+                    sec.questions.forEach((q, idx) => {
+                        const uAns = userAnswers[globalQ];
+                        const isCorrect = uAns === q.ans;
+                        if (isCorrect) { secScore++; totalScore++; }
+
+                        // Item review block
+                        const itemDiv = document.createElement('div');
+                        itemDiv.className = "p-3 border-b text-sm";
+                        itemDiv.innerHTML = `
+                            <div class="font-semibold mb-1">Q${globalQ + 1}: ${q.q}</div>
+                            <div class="${isCorrect ? 'text-green-600' : 'text-red-600'}">
+                                Your Answer: ${uAns !== undefined ? q.options[uAns] : 'Not Answered'}
+                                ${!isCorrect ? `<br><span class="text-green-600">Correct Answer: ${q.options[q.ans]}</span>` : ''}
+                            </div>
+                        `;
+                        itemReviewEl.appendChild(itemDiv);
+                        globalQ++;
+                    });
+
+                    // Breakdown block
+                    breakdownEl.innerHTML += `
+                        <div class="flex justify-between items-center p-3 border-b">
+                            <span class="text-gray-700">${sec.title}</span>
+                            <span class="font-bold ${secScore === sec.questions.length ? 'text-green-600' : 'text-gray-800'}">${secScore}/${sec.questions.length}</span>
+                        </div>
+                    `;
+                }
+            });
+
+            // Calculate Final metrics
+            const percent = Math.round((totalScore / maxScore) * 100);
+            document.getElementById('final-score').innerText = `${totalScore}/${maxScore}`;
+            document.getElementById('final-percentage').innerText = `${percent}%`;
+            
+            let cefr = "A1";
+            if (percent >= 90) cefr = "C1";
+            else if (percent >= 75) cefr = "B2";
+            else if (percent >= 50) cefr = "B1";
+            else if (percent >= 30) cefr = "A2";
+            
+            document.getElementById('cefr-estimate').innerText = cefr;
+
+            // Writing review
+            const wReview = document.getElementById('writing-review');
+            wReview.innerHTML = `
+                <div class="mb-4">
+                    <strong>Part 1 Email:</strong><br>
+                    <p class="whitespace-pre-wrap mt-2 p-3 bg-white border">${userAnswers['writing1'] || 'No answer provided.'}</p>
+                </div>
+                <div>
+                    <strong>Part 2 Essay:</strong><br>
+                    <p class="whitespace-pre-wrap mt-2 p-3 bg-white border">${userAnswers['writing2'] || 'No answer provided.'}</p>
+                </div>
+                <p class="text-sm text-cambridge-red mt-2 italic">* Writing sections require manual grading by the instructor to assess Present Simple, Gerund, and Infinitive usage accurately.</p>
+            `;
+        }
+
+        function exportToWord() {
+            // Reconstruct the report content into a simple HTML string suitable for MS Word
+            const reportContent = document.getElementById('report-content').innerHTML;
+            
+            const header = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset='utf-8'>
+                    <title>PET Exam Report - Set 2</title>
+                    <style>
+                        body { font-family: 'Times New Roman', Times, serif; color: #111; }
+                        h2, h3, h4 { color: #990000; }
+                        .text-green-600 { color: #16a34a; }
+                        .text-red-600 { color: #dc2626; }
+                        .border-b { border-bottom: 1px solid #ccc; margin-bottom: 10px; padding-bottom: 10px;}
+                        .bg-gray-100 { background-color: #f3f4f6; padding: 5px; }
+                        .p-3 { padding: 12px; }
+                    </style>
+                </head>
+                <body>
+                    <h1 style="text-align:center; color:#990000; text-transform: uppercase;">Cambridge PET Exam Report (Set 2)</h1>
+                    <div style="text-align:center; margin-bottom: 20px;">
+                        <h3>Score: ${document.getElementById('final-score').innerText} (${document.getElementById('final-percentage').innerText})</h3>
+                        <h3>Estimated CEFR Level: ${document.getElementById('cefr-estimate').innerText}</h3>
+                    </div>
+            `;
+            const footer = "</body></html>";
+            
+            // Clean up Tailwind classes for Word compatibility
+            let cleanHTML = reportContent.replace(/class="[^"]*"/g, ""); 
+            
+            // Raw innerHTML is used because Word handles basic HTML tags (h3, div, span) decently well when coupled with inline/header styles.
+            const sourceHTML = header + reportContent + footer;
+            
+            // Create data URI
+            const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
+            
+            // Trigger download
+            const fileDownload = document.createElement("a");
+            document.body.appendChild(fileDownload);
+            fileDownload.href = source;
+            fileDownload.download = `PET_Report_Set2_${studentData.id}.doc`;
+            fileDownload.click();
+            document.body.removeChild(fileDownload);
+        }
+    </script>
+</body>
+</html>
